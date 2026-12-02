@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hành trình khám phá Việt Nam - Pixel Adventure</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b35;color:#fff;font-family:system-ui,Arial,sans-serif;display:flex;justify-content:center;min-height:100vh}.wrap{width:min(100%,1050px);padding:12px}.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:9px}.brand{font-weight:900;font-size:clamp(17px,3vw,25px);color:#ffe66d;text-shadow:2px 2px #783d16}.stats{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#24365f;border:2px solid #516b9d;border-radius:12px;padding:7px 11px;font-weight:800}.stage{position:relative;border:5px solid #e9c46a;border-radius:16px;overflow:hidden;background:#7bd3ef;box-shadow:0 12px 30px #0008}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}.overlay{position:absolute;inset:0;background:#09152bdc;display:flex;align-items:center;justify-content:center;padding:14px}.panel{width:min(560px,96%);background:#fff8df;color:#24304b;border:5px solid #e9a23b;border-radius:18px;padding:20px;text-align:center;box-shadow:0 8px 0 #9d5b25}.panel h2{margin:0 0 8px;color:#b44c20}.panel p{line-height:1.5}.btn{border:0;border-radius:12px;background:#ffb703;color:#34210c;padding:11px 18px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 4px #b66b00;margin:5px}.btn:active{transform:translateY(3px);box-shadow:0 1px #b66b00}.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.answer{background:#dceeff;border:3px solid #80a8d8;border-radius:12px;padding:12px 8px;font-weight:800;cursor:pointer;color:#19345a}.answer:hover{background:#c0e5ff}.answer:disabled{opacity:.75}.controls{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}.pad{display:flex;gap:8px}.control{width:58px;height:48px;border:0;border-radius:12px;background:#294875;color:white;font-size:23px;font-weight:900;box-shadow:0 4px #14294b;touch-action:none}.hint{font-size:13px;color:#d7e6ff;line-height:1.4}.small{font-size:12px;color:#52617a}
+@media(max-width:520px){.answers{grid-template-columns:1fr}.panel{padding:13px}.control{width:52px}.hint{max-width:55%}}
+</style></head><body><div class="wrap">
+<div class="top"><div class="brand">🇻🇳 PIXEL ADVENTURE: DU HÀNH VIỆT NAM</div><div class="stats"><div class="pill" id="life">❤️❤️❤️</div><div class="pill" id="qcount">🧠 Câu hỏi: 0/4</div><div class="pill" id="score">⭐ 0</div></div></div>
+<div class="stage"><canvas id="game" width="960" height="540" aria-label="Trò chơi khám phá Việt Nam"></canvas><div class="overlay" id="overlay"><div class="panel" id="panel"><h2>HÀNH TRÌNH KHÁM PHÁ VIỆT NAM</h2><p>Nhập vai nhà thám hiểm tí hon! Vượt địa hình, né nhím gai và trả lời <b>4 câu hỏi địa lý</b> để đến Dinh Độc Lập.</p><p>❤️ Bạn có 3 mạng. Dùng phím <b>← →</b> để di chuyển, <b>Space / ↑</b> để nhảy. Trên điện thoại, dùng các nút điều khiển bên dưới.</p><p class="small">Phiên bản cập nhật: Việt Nam hiện có 34 đơn vị hành chính cấp tỉnh (28 tỉnh, 6 thành phố). Trò chơi có thêm 2 điểm khám phá biểu tượng để đủ 36 điểm dừng.</p><button class="btn" id="start">▶ BẮT ĐẦU CHƠI</button></div></div></div>
+<div class="controls"><div class="pad"><button class="control" id="left">◀</button><button class="control" id="right">▶</button></div><div class="hint">Máy tính: ← → di chuyển · Space/↑ nhảy<br>Điện thoại: nhấn giữ các nút ◀ ▶ và nút nhảy</div><button class="control" id="jump">⬆</button></div>
+</div>
+<script>
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d'),W=c.width,H=c.height;
+const overlay=document.getElementById('overlay'),panel=document.getElementById('panel');
+const provinces=['Lai Châu','Điện Biên','Sơn La','Lạng Sơn','Cao Bằng','Tuyên Quang','Lào Cai','Thái Nguyên','Phú Thọ','Bắc Ninh','Hưng Yên','Ninh Bình','Quảng Ninh','Thanh Hóa','Nghệ An','Hà Tĩnh','Quảng Trị','Quảng Ngãi','Gia Lai','Khánh Hòa','Lâm Đồng','Đắk Lắk','Đồng Nai','Tây Ninh','Vĩnh Long','Đồng Tháp','Cà Mau','An Giang','Hà Nội','Hải Phòng','Huế','Đà Nẵng','Cần Thơ','TP. Hồ Chí Minh'];
+const stops=[...provinces,'Vịnh Hạ Long','Phong Nha – Kẻ Bàng'];
+const questions=[
+{q:'Thủ đô của nước Cộng hòa xã hội chủ nghĩa Việt Nam là thành phố nào?',a:['Hà Nội','Đà Nẵng','Cần Thơ','Huế'],ok:0,why:'Hà Nội là Thủ đô của Việt Nam.'},
+{q:'Đỉnh núi nào được mệnh danh là “nóc nhà Đông Dương”?',a:['Bạch Mã','Fansipan','Bà Đen','Langbiang'],ok:1,why:'Fansipan thuộc dãy Hoàng Liên Sơn, cao khoảng 3.143 m.'},
+{q:'Đồng bằng sông Cửu Long nằm chủ yếu ở khu vực nào?',a:['Miền Bắc','Tây Nguyên','Nam Bộ','Bắc Trung Bộ'],ok:2,why:'Đồng bằng sông Cửu Long nằm ở miền Tây Nam Bộ.'},
+{q:'Quần đảo Hoàng Sa và Trường Sa thuộc quốc gia nào?',a:['Việt Nam','Thái Lan','Lào','Campuchia'],ok:0,why:'Hoàng Sa và Trường Sa là hai quần đảo thuộc chủ quyền Việt Nam.'}
+];
+let keys={},player={x:80,y:400,vx:0,vy:0,w:34,h:42,on:false,inv:0},camera=0,life=3,score=0,qi=0,active=false,won=false,answered=new Set(),frame=0;
+const platforms=[{x:0,y:485,w:9000,h:60},{x:270,y:420,w:130,h:18},{x:520,y:370,w:130,h:18},{x:800,y:425,w:150,h:18},{x:1100,y:380,w:140,h:18},{x:1410,y:420,w:150,h:18},{x:1730,y:365,w:160,h:18},{x:2050,y:420,w:150,h:18},{x:2370,y:375,w:170,h:18},{x:2680,y:420,w:170,h:18},{x:3000,y:380,w:150,h:18},{x:3320,y:420,w:170,h:18},{x:3650,y:380,w:180,h:18},{x:3980,y:420,w:180,h:18},{x:4320,y:385,w:170,h:18},{x:4660,y:420,w:190,h:18},{x:5000,y:385,w:180,h:18},{x:5350,y:420,w:180,h:18},{x:5700,y:385,w:180,h:18},{x:6050,y:420,w:180,h:18},{x:6400,y:385,w:180,h:18},{x:6750,y:420,w:180,h:18},{x:7100,y:385,w:180,h:18},{x:7450,y:420,w:180,h:18},{x:7800,y:420,w:500,h:60}];
+const pits=[{x:430,w:85},{x:700,w:65},{x:990,w:75},{x:1300,w:70},{x:1630,w:75},{x:1950,w:70},{x:2260,w:80},{x:2580,w:70},{x:2900,w:80},{x:3220,w:70},{x:3550,w:80},{x:3880,w:75},{x:4210,w:70},{x:4540,w:80},{x:4880,w:70},{x:5230,w:80},{x:5580,w:70},{x:5930,w:80},{x:6280,w:70},{x:6630,w:80},{x:6980,w:70},{x:7330,w:80}];
+const gates=[650,1450,2600,4200].map((x,i)=>({x,done:false,i}));
+const hedgehogs=[{x:900,min:850,max:1040,v:1.3},{x:1850,min:1780,max:1990,v:1.6},{x:3100,min:3030,max:3260,v:1.5},{x:4700,min:4630,max:4910,v:1.8},{x:6200,min:6130,max:6420,v:1.7}];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function hud(){document.getElementById('life').textContent='❤️'.repeat(life)+'🖤'.repeat(3-life);document.getElementById('qcount').textContent=`🧠 Câu hỏi: ${qi}/4`;document.getElementById('score').textContent='⭐ '+score}
+function rect(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function drawFlag(x,y,s=1){rect(x,y,3*s,45*s,'#76502b');rect(x+3*s,y,55*s,34*s,'#da1e28');ctx.fillStyle='#ffdf42';ctx.beginPath();let cx=x+30*s,cy=y+17*s;for(let i=0;i<10;i++){let r=i%2?4*s:12*s,ang=-Math.PI/2+i*Math.PI/5;let px=cx+Math.cos(ang)*r,py=cy+Math.sin(ang)*r;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.fill()}
+function draw(){ctx.clearRect(0,0,W,H);let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#74d6f4');g.addColorStop(1,'#d7f7dc');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+// pixel clouds
+for(let i=0;i<8;i++){let x=((i*190-camera*.25)%1100+1100)%1100-60;rect(x,70+(i%3)*48,70,18,'#fff');rect(x+15,55+(i%3)*48,40,18,'#fff');rect(x+52,70+(i%3)*48,35,18,'#fff')}
+// distant hills
+for(let i=0;i<12;i++){let x=i*180-camera*.42;rect(x,340,190,150,i%2?'#62b978':'#48a96b');rect(x+25,310,80,30,'#62b978')}
+// ground and pits
+rect(0,485,W,55,'#a86a3a');for(let x=0;x<W;x+=32){rect(x,485,30,7,'#62bd55');rect(x+4,499,10,5,'#8b542f')}
+for(const p of pits){let x=p.x-camera;if(x>-100&&x<W+100){rect(x,484,p.w,65,'#24304b');rect(x,484,p.w,8,'#5d3827')}}
+// platforms
+for(const p of platforms.slice(1)){let x=p.x-camera;if(x>-200&&x<W+100){rect(x,p.y,p.w,p.h,'#a86a3a');rect(x,p.y,p.w,6,'#5fc65d');for(let k=8;k<p.w;k+=28)rect(x+k,p.y+9,10,5,'#d9954e')}}
+// location markers
+for(let i=0;i<stops.length;i++){let x=180+i*220-camera;if(x>-80&&x<W+50){rect(x,444,3,40,'#76502b');rect(x+3,444,75,27,'#fff0b3');ctx.fillStyle='#3a3150';ctx.font='bold 12px system-ui';ctx.fillText(stops[i],x+7,462)}}
+// question gate signs
+for(const gate of gates){let x=gate.x-camera;if(x>-80&&x<W+80){rect(x,350,8,135,'#76502b');rect(x-25,330,60,38,gate.done?'#58c77a':'#ffcf4a');ctx.fillStyle='#3a3150';ctx.font='bold 24px system-ui';ctx.fillText(gate.done?'✓':'?',x-5,358)}}
+// hedgehogs
+for(const h of hedgehogs){let x=h.x-camera;if(x>-60&&x<W+60){rect(x,451,38,27,'#8b542f');rect(x+5,440,26,17,'#b87846');for(let k=0;k<5;k++){ctx.fillStyle='#51352a';ctx.beginPath();ctx.moveTo(x+4+k*7,445);ctx.lineTo(x+8+k*7,427+(k%2)*5);ctx.lineTo(x+13+k*7,446);ctx.fill()}rect(x+29,450,5,5,'#fff');rect(x+32,452,3,3,'#111');rect(x+3,475,8,5,'#51352a');rect(x+25,475,8,5,'#51352a')}}
+// finish landmark Dinh Doc Lap
+let fx=7900-camera;if(fx<W+300){rect(fx,350,260,135,'#f3d37b');rect(fx+15,320,230,32,'#f8e5a8');rect(fx+35,290,190,30,'#e9c66b');rect(fx+50,260,160,30,'#f8e5a8');for(let i=0;i<7;i++){rect(fx+28+i*31,375,17,40,'#5c9b8b')}rect(fx+112,425,40,60,'#80543b');rect(fx+75,345,110,8,'#c18a42');drawFlag(fx+185,210,1.1);ctx.fillStyle='#633c20';ctx.font='bold 18px system-ui';ctx.fillText('DINH ĐỘC LẬP',fx+52,510)}
+// player
+let px=player.x-camera;rect(px+6,player.y+12,22,26,'#e83f54');rect(px+5,player.y+2,24,16,'#f0b98b');rect(px+3,player.y,28,8,'#284c9b');rect(px+10,player.y+8,4,4,'#222');rect(px+23,player.y+8,4,4,'#222');rect(px+3,player.y+35,10,7,'#273b69');rect(px+22,player.y+35,10,7,'#273b69');if(player.inv>0&&Math.floor(frame/5)%2===0){rect(px-5,player.y-5,45,50,'#ffffff55')}
+// progress bar
+rect(18,18,220,13,'#26395b');rect(18,18,220*clamp(player.x/8000,0,1),13,'#ffd166');ctx.fillStyle='#17324d';ctx.font='bold 13px system-ui';ctx.fillText('TIẾN ĐỘ HÀNH TRÌNH',18,45);
+}
+function showQuestion(g){active=false;let q=questions[g.i];panel.innerHTML=`<h2>🗺️ CÂU HỎI ĐỊA LÝ ${g.i+1}/4</h2><p><b>${q.q}</b></p><div class="answers">${q.a.map((a,i)=>`<button class="answer" data-i="${i}">${String.fromCharCode(65+i)}. ${a}</button>`).join('')}</div><p class="small">Trả lời đúng để mở đường đi tiếp nhé!</p>`;overlay.style.display='flex';panel.querySelectorAll('.answer').forEach(b=>b.onclick=()=>{let ok=+b.dataset.i===q.ok;panel.innerHTML=ok?`<h2>🎉 CHÍNH XÁC!</h2><p>${q.why}</p><button class="btn" id="continue">TIẾP TỤC</button>`:`<h2>💡 CHƯA ĐÚNG RỒI!</h2><p>${q.why}</p><p>Bạn mất 1 mạng. Hãy cố gắng nhé!</p><button class="btn" id="continue">THỬ TIẾP</button>`;if(ok){score+=100;g.done=true;qi++}else loseLife(false);hud();document.getElementById('continue').onclick=()=>{overlay.style.display='none';active=life>0;if(life<=0)gameOver()}})}
+function loseLife(fall=true){if(player.inv>0)return;life--;player.inv=100;if(fall){player.x=Math.max(80,player.x-120);player.y=390;player.vy=0}hud();if(life<=0){active=false;setTimeout(gameOver,300)}}
+function gameOver(){overlay.style.display='flex';panel.innerHTML=`<h2>💔 HẾT MẠNG RỒI!</h2><p>Bạn đã trả lời đúng ${qi}/4 câu hỏi và đạt ${score} điểm.</p><button class="btn" id="restart">🔄 CHƠI LẠI</button>`;document.getElementById('restart').onclick=reset}
+function victory(){active=false;won=true;overlay.style.display='flex';panel.innerHTML=`<h2>🏆 NHÀ THÁM HIỂM VIỆT NAM!</h2><p>Bạn đã vượt chướng ngại vật, né nhím gai và trả lời đúng cả 4 câu hỏi!</p><p>🎖️ Điểm số: <b>${score}</b> · ❤️ Còn lại: ${life}</p><p>Chúc mừng bạn đã đến Dinh Độc Lập – biểu tượng lịch sử của Thành phố Hồ Chí Minh.</p><button class="btn" id="again">CHƠI LẠI</button>`;document.getElementById('again').onclick=reset}
+function reset(){player={x:80,y:400,vx:0,vy:0,w:34,h:42,on:false,inv:0};camera=0;life=3;score=0;qi=0;gates.forEach(g=>g.done=false);hedgehogs.forEach((h,i)=>h.x=[900,1850,3100,4700,6200][i]);won=false;hud();overlay.style.display='none';active=true}
+function update(){if(!active)return;frame++;if(player.inv>0)player.inv--;let dir=(keys.right?1:0)-(keys.left?1:0);player.vx=dir*4.2;player.x+=player.vx;player.x=clamp(player.x,0,8200);if((keys.jump||keys.up)&&player.on){player.vy=-12.8;player.on=false}player.vy+=.58;let oldY=player.y;player.y+=player.vy;player.on=false;for(const p of platforms){if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+5&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.on=true}}
+// Pit fall check
+if(player.y>H+30){loseLife(true)}
+for(const h of hedgehogs){h.x+=h.v;if(h.x<h.min||h.x>h.max)h.v*=-1;if(Math.abs(player.x-h.x)<31&&Math.abs(player.y+player.h-(451+25))<37)loseLife(true)}
+for(const gate of gates){if(!gate.done&&Math.abs(player.x-gate.x)<32){showQuestion(gate);break}}
+if(player.x>7900&&qi===4){victory()}
+camera=clamp(player.x-300,0,8200-W);}
+function loop(){update();draw();requestAnimationFrame(loop)}
+document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key===' '||e.key==='ArrowUp'||e.key==='w')keys.jump=true});document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false;if(e.key===' '||e.key==='ArrowUp'||e.key==='w')keys.jump=false});
+function bind(id,key){let el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;el.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}bind('left','left');bind('right','right');bind('jump','jump');document.getElementById('start').onclick=reset;hud();draw();loop();
+})();
+</script></body></html>
